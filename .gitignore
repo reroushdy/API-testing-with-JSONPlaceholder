@@ -1,0 +1,13 @@
+# -----------------------------
+# Virtual environment
+# -----------------------------
+venv/
+.venv/
+
+# -----------------------------
+# Robot Framework outputs
+# -----------------------------
+reports/
+output.xml
+log.html
+report.html
