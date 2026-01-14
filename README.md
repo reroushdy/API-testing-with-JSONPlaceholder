@@ -1,13 +1,13 @@
-# API testing with JSONPlaceholder
+# API Testing with JSONPlaceholder
 
 ## Description
-A project as a part of a course in API automation testing. 
+A hands-on API automation project using JSONPlaceholder to practice core API testing concepts, including contract validation, error handling, and response behavior.
 
-## Project Status 
-In progress - developing the basics 
+### Project Status 
+In progress — core API testing patterns implemented; continuing to refine assertions and negative coverage
 
 ### Purpose 
-Testing APIs as part of a process of learning about (the basic structure):
+This project focuses on understanding and validating the fundamental components of an HTTP API request/response cycle:
 ```
 🔹 1. Endpoint (The Address)
 https://api.example.com/users/123
@@ -39,7 +39,33 @@ eg:
 }
 ```
 
-### Structure 
+### API Usability & Reliability Acceptance Criteria
+In this context, usability refers to developer-facing API behavior, not a graphical user interface.
+```
+AC-UX-001 — Predictable responses
+	•	Responses follow consistent structure across endpoints
+	•	Same fields appear where expected
+
+AC-UX-002 — Clear status signaling
+	•	Success uses 2xx codes
+	•	Client errors use 4xx
+	•	Server failures are distinguishable (5xx)
+
+AC-UX-003 — Helpful failure behavior
+	•	Errors do not return misleading success codes
+	•	Error responses are empty or clearly invalid (no partial data)
+
+AC-UX-004 — Reasonable defaults
+	•	GET collection endpoints return data without parameters
+	•	Returned collections are non-empty
+
+AC-UX-005 — Developer-friendly contracts
+	•	Content-Type is correct and consistent
+	•	JSON is parseable on success
+	•	Top-level structure is stable (list vs object)
+```
+
+### File Structure 
 ```
 api-automation/
 │
@@ -49,6 +75,7 @@ api-automation/
 │           ├── smoke.robot           # Health & availability
 │           ├── functional.robot      # Validate response fields and types 
 │           ├── negative.robot        # Invalid requests fail correctly
+│           └── usability.robot       # Reliability and usablity 
 │
 ├── resources/
 │   ├── keywords/
@@ -97,6 +124,15 @@ Checks:
 	•	Boundary conditions
     •	GET /posts/invalid → 404
 	•	POST /posts with bad payload → 400
+
+🔹 Usability and Reliability 
+Purpose:
+	•	“Can I reliably consume this?”
+Checks:
+	•	Consistency across endpoints
+	•	Response structure
+	•	Failure predictability
+
 ```
 
 ### Tools & tech stack
@@ -104,6 +140,9 @@ Checks:
 	•	Robot Framework
 	•	RequestsLibrary
 	•	Python
-	•	JSON APIs
+	•	RESTful JSON APIs
 	•	Git
 ```
+
+## Learning Focus
+This project prioritizes correctness, clarity, and test intent over volume. Each test is written to reflect a specific API risk or contract expectation rather than exhaustive endpoint coverage.

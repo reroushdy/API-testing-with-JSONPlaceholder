@@ -75,9 +75,25 @@ Create Invalid Post
     ...    jsonplaceholder
     ...    /posts
     ...    json=${payload}
-    ...    expected_status=any 
+    ...    expected_status=ANY
 
     Should Be True    ${response.status_code} >= 400
 
     Log    Status: ${response.status_code}    level=INFO
-    Log    Body: ${response.text}    level=INFO
+    Log    Body: ${response.text}             level=INFO
+
+Get Response Body Safely
+    [Arguments]    ${response}
+
+    ${body}=    Set Variable    ${response.text}
+    Log    Raw response body: ${body}    level=INFO
+
+    ${is_json}=    Run Keyword And Return Status
+    ...    Evaluate    ${body}.startswith('{') or ${body}.startswith('[')
+
+    IF    ${is_json}
+        ${parsed}=    Evaluate    json.loads(${body})    json
+        RETURN    ${parsed}
+    END
+
+    RETURN    ${body}

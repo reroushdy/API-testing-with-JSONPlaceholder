@@ -3,38 +3,39 @@ Resource    ../../../resources/keywords/api_keywords.resource
 Library     Collections
 
 *** Test Cases ***
-Functional Test - Validate Post Fields
+
+Functional Test - Retrieve Single Post Correctly
+    [Documentation]
+    ...    Intent:
+    ...    Validate that a single post can be retrieved by ID,
+    ...    returns correct data, and conforms to the post contract.
     [Tags]    api    functional
 
     Create API Session    jsonplaceholder
+
     ${response}=    GET Endpoint Should Return Status
     ...    jsonplaceholder
     ...    /posts/1
     ...    200
 
-    # 🔍 Log raw response body
-    ${pretty}=    Evaluate    json.dumps(${response.json()}, indent=2)    json
-    Log    ${pretty}
+    ${post}=    Set Variable    ${response.json()}
 
-    ${json}=    Set Variable    ${response.json()}
+    # Contract validation
+    Validate Post Schema (Lite)    ${post}
 
-    Validate Post Schema (Lite)    ${json}
-
-    Dictionary Should Contain Key    ${json}    userId
-    Dictionary Should Contain Key    ${json}    id
-    Dictionary Should Contain Key    ${json}    title
-    Dictionary Should Contain Key    ${json}    body
-
-    Should Be Integer    ${json['userId']}
-    Should Be Integer    ${json['id']}
-    Should Be String     ${json['title']}
-    Should Be String     ${json['body']}
+    # Functional correctness
+    Should Be Equal As Integers    ${post['id']}    1
 
 
-Functional Test - Validate Posts List
+Functional Test - Retrieve Posts Collection
+    [Documentation]
+    ...    Intent:
+    ...    Validate that the posts collection endpoint returns
+    ...    a non-empty list and representative items follow the contract.
     [Tags]    api    functional
 
     Create API Session    jsonplaceholder
+
     ${response}=    GET Endpoint Should Return Status
     ...    jsonplaceholder
     ...    /posts
@@ -42,14 +43,20 @@ Functional Test - Validate Posts List
 
     ${posts}=    Set Variable    ${response.json()}
 
+    # Top-level structure
     Should Be True    isinstance(${posts}, list)
     Should Be True    len(${posts}) > 0
 
+    # Representative contract check
     ${first_post}=    Get From List    ${posts}    0
     Validate Post Schema (Lite)    ${first_post}
 
 
-Functional Test - Create New Post
+Functional Test - Create New Post Successfully
+    [Documentation]
+    ...    Intent:
+    ...    Validate that a valid POST request is accepted
+    ...    and returns a correctly structured response.
     [Tags]    api    functional
 
     Create API Session    jsonplaceholder
@@ -66,12 +73,27 @@ Functional Test - Create New Post
 
     Response Status Should Be    ${response}    201
 
-    ${json}=    Set Variable    ${response.json()}
+    ${post}=    Set Variable    ${response.json()}
 
-    Dictionary Should Contain Key    ${json}    id
-    Dictionary Should Contain Key    ${json}    title
-    Dictionary Should Contain Key    ${json}    body
+    # Contract validation
+    Validate Post Schema (Lite)    ${post}
 
-    Should Be Integer    ${json['id']}
-    Should Be String     ${json['title']}
-    Should Be String     ${json['body']}
+    # Functional signal (mock API behavior)
+    Should Be True    ${post['id']} > 0
+
+
+Functional Test - Response Content-Type Is JSON
+    [Documentation]
+    ...    Intent:
+    ...    Validate that API responses declare JSON content,
+    ...    ensuring compatibility with consumers and tooling.
+    [Tags]    api    functional    contract
+
+    Create API Session    jsonplaceholder
+
+    ${response}=    GET Endpoint Should Return Status
+    ...    jsonplaceholder
+    ...    /posts
+    ...    200
+
+    Should Contain    ${response.headers['Content-Type']}    application/json

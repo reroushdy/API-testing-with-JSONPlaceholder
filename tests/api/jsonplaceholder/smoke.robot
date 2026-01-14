@@ -8,25 +8,31 @@ ${BASE_URL}    https://jsonplaceholder.typicode.com
 
 *** Test Cases ***
 Smoke Test - Get Posts
+    [Documentation]
+    ...    Verifies that the posts endpoint is reachable, responds successfully,
+    ...    and returns a non-empty list of posts with expected structure.
     [Tags]    smoke    api
 
-    Create API Session    jsonplaceholder   
+    Create API Session    jsonplaceholder
 
     ${response}=    GET On Session    jsonplaceholder    /posts
 
     # Status code
     Response Status Should Be    ${response}    200
 
-    # Response is JSON
-    ${json}=    Set Variable    ${response.json()}
-    Should Not Be Empty    ${json}
+    # Contract: response should be JSON
+    Should Contain    ${response.headers['Content-Type']}    application/json
 
-    # Response is a list
+    ${json}=    Set Variable    ${response.json()}
+
+    # Contract: top-level structure
     Should Be True    isinstance(${json}, list)
 
-    # Validate first item structure
+    # Response contains data
+    ${count}=    Get Length    ${json}
+    Should Be True    ${count} > 0
+    Log    Retrieved ${count} posts from /posts endpoint    level=INFO
+
+    # Validate representative item contract
     ${first_post}=    Get From List    ${json}    0
-    Dictionary Should Contain Key    ${first_post}    userId
-    Dictionary Should Contain Key    ${first_post}    id
-    Dictionary Should Contain Key    ${first_post}    title
-    Dictionary Should Contain Key    ${first_post}    body
+    Validate Post Schema (Lite)    ${first_post}
